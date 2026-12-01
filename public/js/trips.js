@@ -5,10 +5,13 @@ $(function () {
         $.getJSON('api/trips.php', $('#filter').serialize(), function (data) {
             $tbody.empty();
             if (!data.trips.length) {
-                $tbody.append('<tr><td colspan="7" class="empty">Рейсов нет</td></tr>');
+                $tbody.append('<tr><td colspan="8" class="empty">Рейсов нет</td></tr>');
                 return;
             }
             $.each(data.trips, function (i, t) {
+                var vol = t.volume_m3 === null || t.volume_m3 === undefined || t.volume_m3 === ''
+                    ? ''
+                    : num(t.volume_m3, 1);
                 $tbody.append(
                     '<tr class="status-' + esc(t.status) + '">' +
                     '<td><a href="trip.php?id=' + t.id + '">' + esc(t.number) + '</a></td>' +
@@ -17,6 +20,7 @@ $(function () {
                     '<td>' + esc(t.status_name) + '</td>' +
                     '<td class="r">' + t.cargo_count + '</td>' +
                     '<td class="r">' + num(t.weight_kg || 0) + '</td>' +
+                    '<td class="r">' + vol + '</td>' +
                     '<td class="r">' + money(t.cost) + '</td>' +
                     '</tr>'
                 );

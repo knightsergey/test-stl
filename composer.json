@@ -1,0 +1,15 @@
+{
+    "name": "test-stl/trips-billing",
+    "description": "Учёт рейсов сборных грузов и счетов клиентам",
+    "require": {
+        "php": ">=8.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11",
+        "behat/behat": "^4.1"
+    },
+    "scripts": {
+        "test": "phpunit",
+        "behat": "behat"
+    }
+}

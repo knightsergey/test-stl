@@ -122,3 +122,9 @@ table.info th {
     padding: 8px 12px;
     margin-bottom: 12px;
 }
+
+.msg-warn {
+    background: #fff8e1;
+    border-color: #f0c36d;
+    margin-top: 12px;
+}

@@ -1,0 +1,49 @@
+---
+description: Инварианты долей рейса, формирования счетов и статусов
+globs: "{lib/billing.php,public/billing_run.php,public/billing.php,public/invoice.php,public/invoices.php,public/trip.php,public/load_report.php,public/api/trip_split.php,public/api/billing_preview.php,public/api/billing_apply.php}"
+alwaysApply: false
+---
+
+# Биллинг и статусы
+
+Перед правками сверяться с `lib/billing.php`.
+
+## Отсечка по объёму
+
+- С `2026-10` (`billing_volume_since`) счета пересчитываются по объёму: `billing_preview` / `billing_apply`.
+- Период `< 2026-10` для volume API запрещён (400).
+- Старый `billing_run.php` отключён (сообщение `billing_weight_run_blocked_message`).
+- `invoices.php` — счета по весу, месяцы только `<= 2026-10`, без кнопки формирования; плашка + ссылка на `billing.php`.
+
+## Доли рейса (`calc_share`)
+
+- По **весу**. Сумма клиента = `trip.cost * (вес клиента / суммарный вес грузов)`.
+- Округление суммы до 2 знаков.
+- Используют: `billing_run_period` (lib, без UI), `load_report.php`. Не менять без явной просьбы.
+
+## Распределение по объёму (`trip_split`)
+
+- По **объёму** (м³). `volume_m3` NULL → 0; суммарный объём 0 → доли и суммы 0.
+- Суммы: Largest Remainder в копейках, tie-break `client_id ASC`.
+- Используют: `trip_split` API, `trip.php`, `billing_preview` / `billing_apply`.
+
+## Preview / Apply
+
+- `diff = after - before`. Preview не пишет в БД.
+- Строки: клиенты с рейсами периода **и** существующие счета периода.
+- Рейсы с суммарным объёмом > 0 — `trip_split`. Рейсы без объёма (0 / NULL) — **без пересчёта по м³**: сумма из `invoice_lines`, иначе `calc_share` (вес).
+- `volume_gap.trips` — список таких рейсов; на `billing.php` жёлтая плашка (номера + «оставлена прежняя сумма») и ссылка на `index.php?month=`.
+- Поля строки: `invoice_id`, `status` / `status_name`, `sent_at`, `exported_at`, `before`, `after`, `diff`.
+- Итоги: `total_before`, `total_after`, `total_diff`; UI-галка только прячет строки.
+- Порядок клиентов: по имени (как `invoices.php`).
+- Apply: create / update при отличии, иначе unchanged; идемпотентен.
+- Рейсы по `departure_date`; `cancelled` исключается.
+
+## Статусы
+
+- Рейс: `planned`, `shipped`, `delivered`, `cancelled`.
+- Счёт: `draft`, `sent`. Поля `sent_at`, `exported_at` — метки жизненного цикла.
+
+## Данные
+
+- Даты в SQLite — текст; в UI — `format_dt()`.

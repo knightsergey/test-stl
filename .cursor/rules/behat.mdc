@@ -1,0 +1,13 @@
+---
+description: Соглашения Behat / Gherkin для BDD-сценариев
+globs: "{features/**,behat.php}"
+alwaysApply: false
+---
+
+# Behat / Gherkin
+
+- Ключевые слова Gherkin только на английском: `Feature`, `Scenario`, `Given`, `When`, `Then`, `And`, `But`.
+- Текст шагов и описаний — на русском (как UI проекта).
+- Сценарии в `features/*.feature`, шаги и хуки в `features/bootstrap/FeatureContext.php`.
+- Тестовая БД: `APP_SQLITE` через `tests/app_bootstrap.php`; перед прогоном — `php bin/reset-test-db.php`.
+- Запуск: `composer behat`. Без Mink/браузера, пока явно не попросили.

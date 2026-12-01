@@ -1,0 +1,20 @@
+---
+description: Стиль PHP/JS и соглашения проекта без фреймворка
+globs: "**/*.{php,js}"
+alwaysApply: false
+---
+
+# Стиль PHP / JS
+
+- Страница начинается с `require .../lib/bootstrap.php` (таймзона `Europe/Moscow`, `db` / `functions` / `billing`).
+- БД только через `db()` (PDO SQLite, `FETCH_ASSOC`, `PRAGMA foreign_keys = ON`).
+- HTML: `page_header()` / `page_footer()`; вывод через `h()`, `money()`, `num()`, `format_dt()`.
+- JS: jQuery; общие хелперы в `public/js/app.js`.
+- Не добавлять фреймворк, ORM без явной просьбы.
+- Composer допустим для `require-dev` (PHPUnit, Behat); в `public/` и runtime `vendor/` не подключать.
+- Процедурный стиль; новые страницы — по образцу существующих.
+- Общая логика в `lib/`, UI в `public/`. Не раздувать абстракции.
+- Фильтры и пользовательский ввод — prepared statements (как в `api/trips.php`), не усугублять SQL-конкатенацию.
+- Менять минимально и в том же стиле, что рядом.
+- Не коммитить `data/app.sqlite` и `data/test.sqlite`.
+- Тесты: `APP_SQLITE` задаётся в `tests/app_bootstrap.php` (PHPUnit и Behat); сброс тестовой БД — `php bin/reset-test-db.php`.

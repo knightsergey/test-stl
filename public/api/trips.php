@@ -14,7 +14,8 @@ if (!empty($_GET['client_id'])) {
 }
 
 $st = db()->prepare("SELECT t.id, t.number, t.departure_date, t.vehicle_plate, t.status, t.cost,
-        COUNT(c.id) AS cargo_count, SUM(c.weight_kg) AS weight_kg
+        COUNT(c.id) AS cargo_count, SUM(c.weight_kg) AS weight_kg,
+        SUM(c.volume_m3) AS volume_m3
     FROM trips t
     LEFT JOIN cargo c ON c.trip_id = t.id
     WHERE " . implode(' AND ', $where) . "

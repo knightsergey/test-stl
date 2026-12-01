@@ -2,6 +2,16 @@
 
 Небольшая система учёта рейсов сборных грузов и счетов клиентам.
 
+## Зависимости (Composer)
+
+Нужен [Composer](https://getcomposer.org/). PHPUnit и Behat стоят в `require-dev` — для работы приложения и прогона тестов:
+
+```bash
+composer install
+```
+
+Появится каталог `vendor/` (в git не коммитится). Повторно после смены `composer.json` / `composer.lock` — снова `composer install` (или `composer update` при обновлении пакетов).
+
 ## Запуск
 
 Нужен PHP 8.2+ с расширением `pdo_sqlite`.
@@ -23,6 +33,30 @@ docker run --rm -it -p 8000:8000 -v "$PWD":/app -w /app php:8.4-cli \
 `php bin/reset-db.php` пересоздаёт базу `data/app.sqlite` из `data/schema.sql` и `data/seed.sql`. Так можно вернуть
 исходные данные в любой момент.
 
+## Тесты
+
+После `composer install`:
+
+1. Пересоздать тестовую БД (обязательно перед прогоном, если её ещё нет или сиды/схема менялись):
+
+```bash
+php bin/reset-test-db.php
+```
+
+2. PHPUnit (unit/интеграция в `tests/`):
+
+```bash
+composer test
+```
+
+3. Behat (BDD-сценарии в `features/`):
+
+```bash
+composer behat
+```
+
+Оба набора должны завершиться без ошибок. Тестовая БД — `data/test.sqlite` (`schema.sql` + `seed_test.sql`); рабочая `data/app.sqlite` не затрагивается. Behat использует ту же тестовую БД через `FeatureContext` / `tests/app_bootstrap.php`.
+
 ## Что внутри
 
 | Папка | Что в ней |
@@ -31,6 +65,8 @@ docker run --rm -it -p 8000:8000 -v "$PWD":/app -w /app php:8.4-cli \
 | `lib/` | Подключение к базе, общие функции, расчёт счетов |
 | `data/` | Схема и данные |
 | `bin/` | Служебные скрипты |
+| `tests/` | PHPUnit |
+| `features/` | Behat / Gherkin |
 
 ## Страницы
 

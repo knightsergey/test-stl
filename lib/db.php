@@ -5,9 +5,12 @@ function db()
     static $pdo = null;
 
     if ($pdo === null) {
-        $file = __DIR__ . '/../data/app.sqlite';
+        $file = defined('APP_SQLITE') ? APP_SQLITE : (__DIR__ . '/../data/app.sqlite');
         if (!file_exists($file)) {
-            die('База не создана. Запустите: php bin/reset-db.php');
+            $hint = defined('APP_SQLITE')
+                ? 'php bin/reset-test-db.php'
+                : 'php bin/reset-db.php';
+            throw new RuntimeException('База не создана. Запустите: ' . $hint);
         }
         $pdo = new PDO('sqlite:' . $file);
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

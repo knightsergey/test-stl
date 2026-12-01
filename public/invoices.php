@@ -1,7 +1,10 @@
 <?php
 require __DIR__ . '/../lib/bootstrap.php';
 
-$periods = db()->query("SELECT DISTINCT period FROM invoices ORDER BY period DESC")->fetchAll(PDO::FETCH_COLUMN);
+$until = billing_volume_since();
+$periods = db()->query("SELECT DISTINCT period FROM invoices
+    WHERE period <= '$until'
+    ORDER BY period DESC")->fetchAll(PDO::FETCH_COLUMN);
 $period = isset($_GET['period']) ? $_GET['period'] : '';
 if (!in_array($period, $periods) && $periods) {
     $period = $periods[0];
@@ -20,9 +23,13 @@ foreach ($invoices as $invoice) {
     $total += $invoice['total'];
 }
 
-page_header('Счета');
+page_header('Счета по весу');
 ?>
-<h1>Счета клиентов</h1>
+<h1>Счета клиентов (по весу)</h1>
+
+<div class="msg"><?= h(billing_weight_run_blocked_message()) ?>
+    <a href="billing.php">Счета за месяц</a>
+</div>
 
 <?php if (!empty($_GET['msg'])): ?>
     <div class="msg"><?= h($_GET['msg']) ?></div>
@@ -70,10 +77,4 @@ page_header('Счета');
     </tr>
     </tbody>
 </table>
-
-<h2>Сформировать счета за месяц</h2>
-<form class="actions" method="post" action="billing_run.php">
-    <input type="month" name="period" value="<?= h($period) ?>">
-    <button type="submit">Сформировать</button>
-</form>
 <?php page_footer();
